@@ -40,6 +40,8 @@ async function fromDb(): Promise<{ cards: Card[]; stages: string[] }> {
   return { cards, stages: ORDER.slice(0, 3).concat(['No Response']) };
 }
 
+const TONE: Record<string, string> = { Replied: 'green', Interviewing: 'green', 'Submitted to Client': 'green', Hired: 'green', 'Not a Fit': 'brick' };
+
 export default async function Pipeline() {
   const s = await settings();
   const live = await fromGhl(s);
@@ -48,17 +50,18 @@ export default async function Pipeline() {
   return (
     <div className="stack">
       <div className="page-head"><div><h1>Candidate pipeline</h1>
-        <p className="muted">Approved candidates by stage. Stages move by themselves when emails go out and when someone replies; you can also drag them in GoHighLevel.</p></div></div>
-      {fell ? <div className="notice amber">Showing the copilot’s own records because the live GoHighLevel view is unavailable: {(live as any).error}.</div>
-        : <p className="muted small">Live from GoHighLevel pipeline “{s.ghl_pipeline_name}”.</p>}
+        <p className="muted">Everyone you approved, by stage. Stages move by themselves when emails go out and when someone replies. You can also move people in GoHighLevel.</p></div>
+        <span className="muted small">{cards.length} candidate{cards.length === 1 ? '' : 's'}</span></div>
+      {fell ? <div className="notice"><strong>Showing the copilot's own records.</strong>The live GoHighLevel board isn't available to this portal, so each person's stage comes from the emails and replies the copilot has seen.<span className="sub">Technical detail: {(live as any).error}.</span></div>
+        : <p className="muted small">Live from the GoHighLevel pipeline “{s.ghl_pipeline_name}”.</p>}
       <div className="board">
         {stages.map((st) => {
           const list = cards.filter((c) => c.stage === st);
           return (
-            <section className="col" key={st} aria-label={st}>
-              <h3>{st}<span className="muted">{list.length}</span></h3>
-              {list.length === 0 ? <p className="muted small">Nobody here.</p> : list.map((c) => (
-                <div className="card" key={c.id}><strong>{c.name}</strong><span className="muted">{c.role}</span><div className="small muted">{when(c.updated)}</div></div>))}
+            <section className={'col ' + (TONE[st] || '')} key={st} aria-label={st}>
+              <h3>{st}<span>{list.length}</span></h3>
+              {list.length === 0 ? <p className="empty">Nobody here yet.</p> : list.map((c) => (
+                <div className="card" key={c.id}><strong>{c.name}</strong><span className="sub">{c.role}</span><span className="sub faint">{when(c.updated)}</span></div>))}
             </section>
           );
         })}

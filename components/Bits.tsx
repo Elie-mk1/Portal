@@ -9,23 +9,31 @@ export type MatchRow = {
   location?: string | null; needs_review?: boolean | null; review_note?: string | null; candidate_id?: string;
 };
 
-// Score + meter (the tick at 60 = meets every must-have) + 2-line reason + the CV it came from
+// Small key for the meter: the tick at 60 = meets every must-have
+export function MeterLegend() {
+  return (
+    <span className="legend"><span className="meter" aria-hidden="true"><i style={{ width: '82%' }} /><b /></span>
+      The tick is 60: everyone past it meets every must-have</span>
+  );
+}
+
+// Score + meter + 2-line reason + the CV it came from
 export function Match({ m, right }: { m: MatchRow; right?: React.ReactNode }) {
   const pct = Math.max(0, Math.min(100, m.score || 0));
   return (
     <div className="match">
-      <div className="score" aria-label={`Score ${pct} out of 100`}>{pct}<small>of 100</small></div>
+      <div className={'score' + (pct < 60 ? ' low' : '')} aria-label={`Score ${pct} out of 100`}>{pct}<small>of 100</small></div>
       <div>
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <h3>{m.candidate_id ? <Link href={`/candidates/${m.candidate_id}`}>{m.full_name}</Link> : m.full_name}{m.location ? <span className="muted small" style={{ fontFamily: 'var(--body)', fontWeight: 400 }}>  {m.location}</span> : null}</h3>
+        <div className="row" style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <h3>{m.candidate_id ? <Link href={`/candidates/${m.candidate_id}`}>{m.full_name}</Link> : m.full_name}{m.location ? <span className="where">{m.location}</span> : null}</h3>
           {right}
         </div>
-        <div className="meter" aria-hidden="true"><i style={{ width: pct + '%' }} /><b title="60 = meets every must-have" /></div>
+        <div className="meter" aria-hidden="true"><i style={{ width: pct + '%' }} /><b /></div>
         <p className="reason">{m.reason}</p>
         <p className="cvfile">
-          From CV:{' '}
-          {m.cv_file_id ? <a href={`/cv/${m.cv_file_id}`} target="_blank" rel="noreferrer">{m.cv_file_name}</a> : (m.cv_file_name || 'unknown file')}
-          {m.needs_review ? <> <Chip tone="amber">{m.review_note || 'Needs a human check'}</Chip></> : null}
+          <span>From CV:{' '}
+            {m.cv_file_id ? <a href={`/cv/${m.cv_file_id}`} target="_blank" rel="noreferrer">{m.cv_file_name}</a> : (m.cv_file_name || 'unknown file')}</span>
+          {m.needs_review ? <Chip tone="amber">{m.review_note || 'Needs a human check'}</Chip> : null}
         </p>
       </div>
     </div>

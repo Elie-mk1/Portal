@@ -28,7 +28,7 @@ export default function Uploader() {
           : j.ok ? { name: files[i].name, state: 'done', message: j.message, action: j.action }
           : { name: files[i].name, state: 'failed', message: j.message || j.error || 'Upload failed' };
       } catch (e: any) {
-        row = { name: files[i].name, state: 'failed', message: 'Network problem — upload this file again' };
+        row = { name: files[i].name, state: 'failed', message: 'Network problem. Upload this file again.' };
       }
       setRows((r) => r.map((x, j) => (j === idx ? row : x)));
     }
@@ -44,14 +44,14 @@ export default function Uploader() {
         onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); run(Array.from(e.dataTransfer.files)); }}>
         <h3>Drop CV files here, or click to choose</h3>
-        <p className="muted" style={{ marginTop: 6 }}>You can select many at once. Each takes about 10 seconds.</p>
+        <p className="muted" style={{ marginTop: 6 }}>You can choose many at once. Each file takes about 10 seconds, so keep this tab open until it finishes.</p>
         <input ref={input} type="file" multiple hidden accept=".pdf,.docx,.doc,.jpg,.jpeg,.png" onChange={(e) => { run(Array.from(e.target.files || [])); e.target.value = ''; }} />
       </div>
       {rows.length > 0 && (
         <section className="sheet">
           <div className="section-title"><h2>{busy ? `Reading ${rows.filter((r) => r.state === 'waiting' || r.state === 'reading').length} file(s)…` : 'Upload finished'}</h2>
             <span className="muted small">{done} read, {flagged} need attention</span></div>
-          <table><tbody>{rows.map((r, i) => (
+          <table className="stackable"><tbody>{rows.map((r, i) => (
             <tr key={i}><td style={{ width: '34%' }}><strong>{r.name}</strong></td>
               <td style={{ width: 150 }}><span className={'chip ' + TONE[r.state]}>{r.state === 'done' ? (LABEL[r.action || ''] || 'Read') : r.state === 'reading' ? 'Reading…' : r.state === 'waiting' ? 'Waiting' : 'Needs attention'}</span></td>
               <td className="small">{r.message}</td></tr>))}</tbody></table>

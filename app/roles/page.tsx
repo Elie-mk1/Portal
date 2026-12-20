@@ -19,28 +19,32 @@ export default async function Roles() {
     const list = byRole.get(r.id) || [];
     return (
       <tr>
-        <td style={{ width: '38%' }}><Link href={`/roles/${r.id}`}><strong>{r.title}</strong></Link><div className="muted small">{r.client_name || 'Client not named'} — {r.code}, JD v{r.version}</div></td>
-        <td><Chip tone={ROLE_STATUS[r.status]?.tone}>{ROLE_STATUS[r.status]?.label || r.status}</Chip><div className="muted small" style={{ marginTop: 4 }}>Updated {when(r.updated_at)}</div></td>
-        <td>{list.length === 0 ? <span className="muted small">{r.status === 'open' ? 'No candidate meets every must-have' : 'Shortlist appears after approval'}</span> :
-          list.map((c) => <div key={c.full_name} className="small"><strong>{c.score}</strong> {c.full_name} <span className="muted">— {SHORTLIST_STATUS[c.status]?.label}</span></div>)}</td>
+        <td style={{ width: '36%' }}><Link href={`/roles/${r.id}`}><strong>{r.title}</strong></Link><span className="sub">{r.client_name || 'Client not named'}, {r.code}, job description v{r.version}</span></td>
+        <td style={{ width: '24%' }}><Chip tone={ROLE_STATUS[r.status]?.tone}>{ROLE_STATUS[r.status]?.label || r.status}</Chip><span className="sub">Updated {when(r.updated_at)}</span></td>
+        <td>{list.length === 0 ? <span className="muted small">{r.status === 'open' ? 'Nobody meets every must-have yet' : 'The shortlist appears once you approve the job description'}</span> :
+          list.map((c) => (
+            <div key={c.full_name} className="small" style={{ display: 'flex', gap: 10, alignItems: 'baseline', marginBottom: 4 }}>
+              <strong className="num" style={{ minWidth: 24 }}>{c.score}</strong><span>{c.full_name}</span>
+              <span className="faint">{SHORTLIST_STATUS[c.status]?.label}</span>
+            </div>))}</td>
       </tr>
     );
   };
   return (
     <div className="stack">
       <div className="page-head">
-        <div><h1>Roles & shortlists</h1><p className="muted">Each role starts from a client call. Its top 5 candidates appear once you approve the job description in Slack.</p></div>
+        <div><h1>Roles and shortlists</h1><p className="muted">Each role starts from a client call. Its top 5 candidates appear as soon as you approve the job description in Slack.</p></div>
         <Link className="btn" href="/roles/new">New role from call notes</Link>
       </div>
       <section className="sheet">
-        <h2 style={{ marginBottom: 12 }}>Open roles</h2>
-        {open.length === 0 ? <p className="muted">No open roles yet. A role opens when you click Approve on its job description in Slack.</p> :
-          <table><thead><tr><th>Role</th><th>Status</th><th>Shortlist (score, name)</th></tr></thead><tbody>{open.map((r) => <Row key={r.id} r={r} />)}</tbody></table>}
+        <div className="section-title"><h2>Open roles</h2><span className="muted small">{open.length} open</span></div>
+        {open.length === 0 ? <p className="muted">No open roles yet. A role opens when you approve its job description in Slack.</p> :
+          <table className="stackable"><thead><tr><th>Role</th><th>Status</th><th>Shortlist (score and name)</th></tr></thead><tbody>{open.map((r) => <Row key={r.id} r={r} />)}</tbody></table>}
       </section>
       {other.length > 0 && (
         <section className="sheet">
-          <h2 style={{ marginBottom: 12 }}>Drafts and closed roles</h2>
-          <table><thead><tr><th>Role</th><th>Status</th><th>Shortlist</th></tr></thead><tbody>{other.map((r) => <Row key={r.id} r={r} />)}</tbody></table>
+          <div className="section-title"><h2>Waiting, drafts and closed roles</h2></div>
+          <table className="stackable"><thead><tr><th>Role</th><th>Status</th><th>Shortlist</th></tr></thead><tbody>{other.map((r) => <Row key={r.id} r={r} />)}</tbody></table>
         </section>
       )}
     </div>
